@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>eticket - Mi Cuenta</title>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --eticket-blue: #003366;
+            --eticket-dark-blue: #002244;
+            --eticket-light-blue: #d4e5f7;
+            --eticket-btn-blue: #0f62ac;
+            --eticket-green: #68b064;
+            --bg-gray: #f4f4f4;
+            --text-dark: #333333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Open Sans', sans-serif;
+            touch-action: manipulation; 
+        }
+
+        body {
+            background-color: var(--bg-gray);
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .phone-container {
+            width: 100%;
+            max-width: 450px;
+            background: #ffffff;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+
+        .view {
+            display: none;
+        }
+        .view.active {
+            display: block;
+        }
+
+        /* Spinner de carga global */
+        .loader-overlay {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 6px solid #e0e0e0;
+            border-top: 6px solid var(--eticket-btn-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* VISTA 1: LOGIN */
+        .login-header {
+            background-color: var(--eticket-blue);
+            text-align: center;
+            padding: 20px;
+            color: white;
+        }
+        .login-header img { width: 150px; }
+        .login-tabs {
+            background: var(--eticket-dark-blue);
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 10px 0;
+        }
+        .login-tabs button {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 14px;
+            padding: 5px 15px;
+        }
+        .login-tabs button.active-tab {
+            background: var(--eticket-btn-blue);
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .welcome-title {
+            text-align: center;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: 600;
+            border-bottom: 1px solid #ddd;
+        }
+        .section-bar {
+            background-color: var(--eticket-dark-blue);
+            color: white;
+            text-align: center;
+            padding: 8px;
+            font-size: 13px;
+        }
+        .form-container { padding: 20px; }
+        .social-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 12px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .btn-facebook { background: #1877f2; color: white; border: none; }
+        .btn-google { background: white; color: #555; }
+        .divider { text-align: center; margin: 15px 0; font-size: 12px; color: #666; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 13px; margin-bottom: 5px; color: #444; }
+        .input-wrapper { position: relative; }
+        .input-wrapper input {
+            width: 100%;
+            padding: 10px 10px 10px 35px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .input-wrapper::before {
+            content: '✉'; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #777;
+        }
+        .input-wrapper.pass::before { content: '🔒'; }
+        .btn-submit {
+            background-color: var(--eticket-btn-blue);
+            color: white; width: 60%; display: block; margin: 20px auto;
+            padding: 10px; border: none; border-radius: 4px; font-weight: bold; font-size: 15px;
+        }
+
+        /* VISTA 2: MI CUENTA */
+        .account-header {
+            background-color: var(--eticket-blue);
+            padding: 15px;
+            text-align: center;
+        }
+        .account-header img { width: 120px; margin-bottom: 10px; }
+        
+        .user-dropdown-container {
+            position: relative;
+            width: 85%;
+            margin: 0 auto;
+        }
+        .user-dropdown-btn {
+            background-color: #1e5fa0;
+            color: white;
+            width: 100%;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        .user-dropdown-btn::after {
+            content: '▼';
+            font-size: 10px;
+            margin-left: 5px;
+        }
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%; left: 0; width: 100%;
+            background: white; border: 1px solid #ccc;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1); z-index: 100;
+            border-radius: 0 0 4px 4px;
+        }
+        .dropdown-menu button {
+            width: 100%; padding: 12px; background: none; border: none;
+            text-align: left; font-size: 14px; color: #333; cursor: pointer;
+        }
+        .dropdown-menu button.logout-btn {
+            color: #c0392b; border-top: 1px solid #eee; font-weight: bold;
+        }
+
+        .welcome-user-banner {
+            background: #ffffff; padding: 15px; text-align: center;
+            font-size: 16px; font-weight: bold; color: #333; border-bottom: 1px solid #eee;
+        }
+        .mis-eventos-bar {
+            background: var(--eticket-blue); color: white; text-align: center;
+            padding: 10px; font-size: 16px; font-weight: bold;
+        }
+        .mis-eventos-sub {
+            background: var(--eticket-dark-blue); color: white; text-align: center;
+            padding: 12px; font-size: 13px;
+        }
+
+        .transfered-bar {
+            background-color: var(--eticket-green); color: white; text-align: center; padding: 8px; font-weight: bold; text-transform: uppercase;
+        }
+        .folio-bar {
+            background-color: #e67e22; color: white; text-align: center; padding: 6px; font-size: 14px; font-weight: bold;
+        }
+        .banner-img { width: 100%; display: block; }
+        
+        .event-info { padding: 15px; }
+        .event-title { font-size: 18px; font-weight: 700; color: #000; text-transform: uppercase; }
+        .event-venue { color: #666; font-size: 13px; }
+        .event-date { font-weight: bold; color: #444; font-size: 13px; margin-bottom: 15px; }
+        
+        /* DISEÑO DE TARJETAS DE BOLETO CON LA IMAGEN ORIGINAL DE QR RECIÉN ENVIADA */
+        .tickets-container { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 12px; 
+            padding: 15px 0; 
+        }
+        .ticket-card { 
+            background-color: var(--eticket-light-blue); 
+            border-radius: 0px; 
+            text-align: center; 
+            padding: 20px 10px;
+            color: #555555;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .ticket-card .seat-text {
+            font-size: 16px;
+            line-height: 1.3;
+            color: #666666;
+        }
+        .ticket-card .boleto-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #000000;
+            margin: 8px 0;
+        }
+        .ticket-card .btn-img-ticket {
+            background: none;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            max-width: 165px;
+            margin: 5px auto;
+            display: block;
+        }
+        .ticket-card .btn-img-ticket img {
+            width: 100%;
+            display: block;
+            border-radius: 4px;
+        }
+        .ticket-card .gift-delivery {
+            font-size: 13px;
+            color: #666666;
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        /* VISTA 3: BOLETO DIGITAL COMPLETO */
+        .digital-ticket-container {
+            background-color: #0b2545;
+            min-height: 100vh;
+            width: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .full-ticket-image {
+            width: 100%;
+            max-width: 450px;
+            display: block;
+            height: auto;
+        }
+
+        /* INTERACTIVIDAD DE LOS ENLACES DE WALLET EN LA VISTA 3 */
+        .wallet-interactive-area {
+            position: absolute;
+            bottom: 35px; 
+            width: 100%;
+            max-width: 450px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .wallet-anchor {
+            display: block;
+            width: 44%; 
+            height: 38px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+        
+        <!-- INTERFAZ DE CARGA GLOBAL -->
+        <div id="loader" class="loader-overlay">
+            <div class="spinner"></div>
+            <p style="margin-top: 15px; color: var(--eticket-btn-blue); font-weight: bold;">Cargando...</p>
+        </div>
+
+        <!-- ==========================================
+             PÁGINA 1: INICIO DE SESIÓN
+        =========================================== -->
+        <div id="view-login" class="view active">
+            <div class="login-header">
+                <img src="https://i.ibb.co/0RJYHBnj/images-29.jpg" alt="eticket">
+                <div style="margin-top: 8px; font-size: 15px;">Mi Cuenta : eticket</div>
+            </div>
+            
+            <div class="login-tabs">
+                <button class="active-tab">Iniciar Sesión</button>
+                <button>Regístrate</button>
+            </div>
+
+            <div class="welcome-title">Bienvenido a: Mi Cuenta</div>
+            <div class="section-bar">Ingresa a tu Cuenta</div>
+
+            <div class="form-container">
+                <button class="social-btn btn-facebook">Continuar con Facebook</button>
+                <button class="social-btn btn-google">Continuar con Google</button>
+                <div class="divider">Utiliza tu email</div>
+
+                <form id="loginForm" onsubmit="procesarLogin(event)">
+                    <div class="form-group">
+                        <label>Email (Correo electrónico):</label>
+                        <div class="input-wrapper">
+                            <input type="email" id="email" placeholder="Ingresa tu correo electrónico..." required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Contraseña:</label>
+                        <div class="input-wrapper pass">
+                            <input type="password" id="password" placeholder="Ingresa tu contraseña..." required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit">Entrar a Mi Cuenta</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             PÁGINA 2: MI CUENTA (CON LA IMAGEN DE BOLETO CORRECTA)
+        =========================================== -->
+        <div id="view-account" class="view">
+            <div class="account-header">
+                <img src="https://i.ibb.co/0RJYHBnj/images-29.jpg" alt="eticket logo">
+                
+                <div class="user-dropdown-container">
+                    <button class="user-dropdown-btn" onclick="toggleDropdown()">
+                        <span id="user-display-name">Stephanygarcis3</span> 🔒
+                    </button>
+                    <div id="myDropdown" class="dropdown-menu">
+                        <button class="logout-btn" onclick="cerrarSesion()">Cerrar Sesión</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="welcome-user-banner">
+                Bienvenido: <span id="welcome-display-name">Stephanygarcis3</span>
+            </div>
+
+            <div class="mis-eventos-bar">Mis eventos</div>
+            <div class="mis-eventos-sub">Aquí encontrarás los boletos para tus próximos eventos</div>
+
+            <div class="transfered-bar">Trasferido</div>
+            <div class="folio-bar">Folio: 9173293792</div>
+            
+            <img class="banner-img" src="https://i.ibb.co/DHtJvQ0N/260506140534265-estelar-est-Yandel.jpg" alt="Yandel">
+            
+            <div class="event-info">
+                <div class="event-title">Yandel Sinfónico</div>
+                <div class="event-venue">Auditorio GNP Seguros, Puebla</div>
+                <div class="event-date">VIERNES, 27 DE NOVIEMBRE DE 2026, 21:00 HRS</div>
+
+                <div class="tickets-container">
+                    <!-- Boleto 1 -->
+                    <div class="ticket-card">
+                        <div class="seat-text">Gradería 2do.Nivel<br>A-271</div>
+                        <div class="boleto-title">Boleto 1</div>
+                        <button class="btn-img-ticket" onclick="mostrarBoletoDigital()">
+                            <!-- Aplicada la imagen original exacta con fondo blanco y el código QR -->
+                            <img src="https://i.ibb.co/XxCWVtFh/images-9.jpg" alt="Boleto Electrónico">
+                        </button>
+                        <div class="gift-delivery">🎁 STEFF te envío este boleto.</div>
+                    </div>
+
+                    <!-- Boleto 2 -->
+                    <div class="ticket-card">
+                        <div class="seat-text">Gradería 2do.Nivel<br>A-272</div>
+                        <div class="boleto-title">Boleto 2</div>
+                        <button class="btn-img-ticket" onclick="mostrarBoletoDigital()">
+                            <!-- Aplicada la imagen original exacta con fondo blanco y el código QR -->
+                            <img src="https://i.ibb.co/XxCWVtFh/images-9.jpg" alt="Boleto Electrónico">
+                        </button>
+                        <div class="gift-delivery">🎁 STEFF te envío este boleto.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             PÁGINA 3: BOLETO DIGITAL COMPLETO E INTERACTIVO
+        =========================================== -->
+        <div id="view-digital-ticket" class="view">
+            <div class="digital-ticket-container">
+                
+                <!-- Imagen limpia del boleto completo -->
+                <img class="full-ticket-image" src="https://i.ibb.co/Q7dWJ1Qn/TRASFERIDO-20260708-034210-0000.png" alt="Boleto Digital Oficial">
+                
+                <!-- Enlaces interactivos exactos sobre la zona de Wallets -->
+                <div class="wallet-interactive-area">
+                    <!-- Link de redirección Apple Wallet -->
+                    <a href="https://imgbb.com/" target="_blank" class="wallet-anchor" title="Redirigir a Apple Wallet"></a>
+                    
+                    <!-- Link de redirección Google Wallet -->
+                    <a href="https://ibb.co/XZQnrnBF" target="_blank" class="wallet-anchor" style="margin-top: 5px;" title="Redirigir a Google Wallet"></a>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function cambiarVista(idVistaDestino) {
+            const loader = document.getElementById('loader');
+            loader.style.display = 'flex';
+            setTimeout(() => {
+                document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
+                document.getElementById(idVistaDestino).classList.add('active');
+                loader.style.display = 'none';
+                window.scrollTo(0, 0);
+            }, 900);
+        }
+
+        function procesarLogin(event) {
+            event.preventDefault();
+            const emailValue = document.getElementById('email').value.trim();
+            
+            let nickname = emailValue.split('@')[0];
+            nickname = nickname.replace(/[\._\-]/g, ' '); 
+            nickname = nickname.replace(/\b\w/g, l => l.toUpperCase());
+
+            document.getElementById('user-display-name').innerText = nickname;
+            document.getElementById('welcome-display-name').innerText = nickname;
+
+            cambiarVista('view-account');
+        }
+
+        function toggleDropdown() {
+            const dropdown = document.getElementById("myDropdown");
+            dropdown.style.display = (dropdown.style.display === "block") ? "none" : "block";
+        }
+
+        window.onclick = function(event) {
+            if (!event.target.matches('.user-dropdown-btn') && !event.target.matches('#user-display-name')) {
+                const dropdown = document.getElementById("myDropdown");
+                if (dropdown) dropdown.style.display = "none";
+            }
+        }
+
+        function mostrarBoletoDigital() {
+            cambiarVista('view-digital-ticket');
+        }
+
+        function cerrarSesion() {
+            document.getElementById('loginForm').reset();
+            cambiarVista('view-login');
+        }
+    </script>
+</body>
+</html>
